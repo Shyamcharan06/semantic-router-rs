@@ -1,7 +1,7 @@
 """Measures routing accuracy against the labeled dataset.
 
 Usage:
-    python eval/run_eval.py [--router-url http://localhost:8080] [--dataset eval/dataset.jsonl]
+    python eval/run_eval.py [--router-url http://127.0.0.1:8088] [--dataset eval/dataset.jsonl]
 
 Hits the router's GET /route debug endpoint (no backend LLM calls involved)
 for every labeled prompt, then reports accuracy and a per-category
@@ -21,7 +21,7 @@ from sklearn.metrics import classification_report, confusion_matrix
 
 def load_dataset(path: Path) -> list[dict]:
     examples = []
-    with path.open() as f:
+    with path.open(encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
@@ -38,9 +38,14 @@ def classify(router_url: str, prompt: str) -> tuple[str, float]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--router-url", default="http://localhost:8080")
+    # 127.0.0.1, not localhost: on Windows localhost tries IPv6 first and the
+    # router listens on IPv4 only, adding ~200ms to every measured latency.
+    parser.add_argument("--router-url", default="http://127.0.0.1:8088")
     parser.add_argument("--dataset", default=str(Path(__file__).parent / "dataset.jsonl"))
     args = parser.parse_args()
+    # Public-dataset prompts contain math symbols the Windows console
+    # codepage can't encode; don't crash while printing misses.
+    sys.stdout.reconfigure(errors="replace")
 
     dataset = load_dataset(Path(args.dataset))
     print(f"Loaded {len(dataset)} labeled examples from {args.dataset}")

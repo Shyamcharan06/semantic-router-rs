@@ -13,6 +13,8 @@
     --ink: #1a231c;
     --muted: #6b7268;
     --guard: #a83a2b;
+    /* chart series (validated categorical order, light steps) */
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
     --radius: 3px;
     --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", Menlo, Consolas, "Liberation Mono", monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -29,15 +31,18 @@
       --ink: #eef3ee;
       --muted: #8a9c92;
       --guard: #e2665a;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
     }
   }
   :root[data-theme="dark"] {
     --board: #0d1310; --board-raised: #141c17; --board-line: #263029; --board-line-strong: #38473d;
     --trace: #dc9c5e; --trace-dim: #8a6a45; --signal: #7fd8c9; --ink: #eef3ee; --muted: #8a9c92; --guard: #e2665a;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
   }
   :root[data-theme="light"] {
     --board: #f3efe6; --board-raised: #fffdf8; --board-line: #ddd4bd; --board-line-strong: #c9bd9e;
     --trace: #a85a28; --trace-dim: #c99568; --signal: #15756a; --ink: #1a231c; --muted: #6b7268; --guard: #a83a2b;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
   }
 
   * { box-sizing: border-box; }
@@ -190,6 +195,49 @@
   .ps-val { font-family: var(--mono); font-size: 0.86rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
   .ps-note { margin-top: 1.1rem; font-size: 0.86rem; color: var(--muted); }
 
+  /* benchmark */
+  .bench-block { margin-top: 2.1rem; }
+  .bench-block:first-of-type { margin-top: 0; }
+  .bench-label { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.9rem; }
+  .bench-note { margin-top: 0.9rem; font-size: 0.86rem; color: var(--muted); }
+  table.bom tr.shipped td { color: var(--trace); font-weight: 600; }
+  table.bom td.num, table.bom th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .lb { border: 1px solid var(--board-line); border-radius: var(--radius); padding: 1.1rem 1.4rem 1.2rem; background: var(--board-raised); }
+  .lb-row { display: grid; grid-template-columns: 16.5rem minmax(0,1fr) 4rem 4.6rem; gap: 0.9rem; align-items: center; margin-block: 0.42rem; }
+  .lb-row.head { margin-bottom: 0.7rem; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+  .lb-row.head span:nth-child(n+3) { text-align: right; }
+  .lb-name { font-family: var(--mono); font-size: 0.84rem; color: var(--ink); }
+  .lb-val, .lb-alt { font-family: var(--mono); font-size: 0.86rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .lb-val { color: var(--ink); }
+  .lb-alt { color: var(--muted); }
+  .lb-row.shipped .lb-name, .lb-row.shipped .lb-val { color: var(--trace); font-weight: 600; }
+  .lb-row.shipped .ps-fill { background: var(--trace); }
+  .lb-row.weak .ps-fill { background: var(--board-line-strong); }
+  @media (max-width: 640px) { .lb-row { grid-template-columns: 8.5rem minmax(0,1fr) 3.4rem 3.6rem; gap: 0.5rem; } .lb-name { font-size: 0.76rem; } }
+
+  .lc { border: 1px solid var(--board-line); border-radius: var(--radius); padding: 1.1rem 1.2rem 1rem; background: var(--board-raised); }
+  .lc-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.3rem; font-family: var(--mono); font-size: 0.8rem; color: var(--ink); margin-bottom: 0.6rem; }
+  .lc-legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .lc-legend i { width: 18px; height: 2px; border-radius: 1px; display: inline-block; position: relative; }
+  .lc-legend i::after { content: ""; position: absolute; left: 5px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
+  .lc-svg { width: 100%; height: auto; display: block; }
+  .lc-svg text { font-family: var(--mono); }
+  .lc-title { fill: var(--ink); font-size: 13px; }
+  .lc-tick { fill: var(--muted); font-size: 11px; }
+  .lc-note { fill: var(--muted); font-size: 10px; }
+  .lc-grid { stroke: var(--board-line); stroke-width: 1; }
+  .lc-axis { stroke: var(--board-line-strong); stroke-width: 1; }
+  .lc-ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+  .lc-band { fill-opacity: 0.13; }
+  .lc-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .lc-dot { stroke: var(--board-raised); stroke-width: 2; }
+  .lc-dot:hover { r: 6; }
+  .lc-table { margin-top: 0.8rem; font-size: 0.84rem; }
+  .lc-table summary { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); cursor: pointer; }
+  .lc-table summary:hover { color: var(--trace); }
+  .lc-table .bom-wrap { margin-top: 0.7rem; }
+
   /* features */
   .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--board-line); border: 1px solid var(--board-line); border-radius: var(--radius); overflow: hidden; }
   @media (max-width: 860px) { .feature-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -258,6 +306,7 @@
     <nav class="navlinks">
       <a href="#how-it-works">how it works</a>
       <a href="#strategies">accuracy</a>
+      <a href="#benchmark">benchmark</a>
       <a href="#features">features</a>
       <a href="#api">api</a>
       <a href="#stack">stack</a>
@@ -279,7 +328,7 @@
           <a class="btn" href="#quickstart">Run it locally &#8595;</a>
         </div>
         <div class="hero-meta">
-          <div class="stat"><b>94%</b><span>best measured routing accuracy</span></div>
+          <div class="stat"><b>92%</b><span>routing accuracy on 500 public-dataset prompts</span></div>
           <div class="stat"><b>36</b><span>tests, green on GitHub Actions</span></div>
           <div class="stat"><b>5</b><span>categories, 5 backend models</span></div>
         </div>
@@ -387,25 +436,27 @@
     <div class="wrap">
       <div class="section-head">
         <h2>Two ways to route, both measured</h2>
-        <span class="tag">eval/run_eval.py &middot; 100 held-out prompts</span>
+        <span class="tag">eval/run_eval.py &middot; 500 public + 100 hand-written prompts</span>
       </div>
-      <p class="section-intro">Neither number is assumed. Both come from the same 100-prompt labeled set, held out from whatever the router was given to learn from.</p>
+      <p class="section-intro">Neither number is assumed. The headline numbers are measured end to end through the Rust router, on 500 test prompts drawn from five public datasets and kept out of training. A second, hand-written set of 100 prompts checks that results carry over to a different source.</p>
 
       <div class="strategy-grid">
         <div class="strategy-card">
-          <h3>Similarity <span class="accuracy">88%</span></h3>
+          <h3>Similarity <span class="accuracy">52%</span></h3>
           <p>Cosine similarity against 12 example utterances per category. Zero training — edit the category list in <code>routes.yaml</code> and it adapts instantly. The default.</p>
           <ul>
             <li>No training artifact to go stale</li>
             <li>Precision drops on genuinely ambiguous prompts</li>
-            <li>Doubling examples from 6&rarr;12 took accuracy 71%&rarr;88%</li>
+            <li>88% on the hand-written set, written alongside its examples; doubling examples from 6&rarr;12 took that from 71%&rarr;88%</li>
+            <li>12 examples can&rsquo;t cover varied public prompts; many fall below the 0.35 threshold and go to the default backend</li>
           </ul>
         </div>
         <div class="strategy-card">
-          <h3>Classifier <span class="accuracy">94%</span></h3>
-          <p>A logistic-regression probe trained on the router's own <code>/embed</code> output for those same 60 examples — one embedding implementation, never re-derived in Python.</p>
+          <h3>Classifier <span class="accuracy">92%</span></h3>
+          <p>A logistic-regression probe trained on the router's own <code>/embed</code> output for 2,800 prompts: those 60 examples plus public-dataset prompts. One embedding implementation, never re-derived in Python.</p>
           <ul>
-            <li>Beats similarity, but goes stale if categories change</li>
+            <li>89% on the hand-written set; beats similarity on both</li>
+            <li>Goes stale if categories change</li>
             <li>Weights are committed &mdash; works immediately, no retraining</li>
             <li>Opt-in via <code>routing.strategy: classifier</code></li>
           </ul>
@@ -413,7 +464,7 @@
       </div>
 
       <div class="progress-strip">
-        <div class="ps-label">getting the classifier there</div>
+        <div class="ps-label">the first classifier: 60 training examples, scored on the hand-written set</div>
         <div class="ps-row">
           <div class="ps-name">C = 1.0 (default)</div>
           <div class="ps-track"><div class="ps-fill" style="width:7%"></div></div>
@@ -429,7 +480,214 @@
           <div class="ps-track"><div class="ps-fill" style="width:94%"></div></div>
           <div class="ps-val">94%</div>
         </div>
-        <p class="ps-note">First attempt scored worse than random: 60 examples in 384 dimensions, unregularized, memorized the training set and generalized to nothing. 5-fold cross-validation on the training examples (never the eval set) fixed the regularization; every remaining miss was the classifier declining to guess, not guessing wrong — so a re-tuned confidence threshold closed most of the rest.</p>
+        <p class="ps-note">First attempt scored worse than random: 60 examples in 384 dimensions, unregularized, memorized the training set and generalized to nothing. 5-fold cross-validation on the training examples (never the eval set) fixed the regularization; every remaining miss was the classifier declining to guess, not guessing wrong — so a re-tuned confidence threshold closed most of the rest. A larger public test set later showed that this 94% didn't transfer to other prompts &mdash; see <a href="#benchmark">the benchmark</a> below.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmark">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Nine classifiers, 3,000 prompts</h2>
+        <span class="tag">eval/compare_models.py &middot; eval/learning_curve.py</span>
+      </div>
+      <p class="section-intro">100 test prompts can't separate models a few points apart: at 90% accuracy the margin of error is about &plusmn;6 points. So the router was benchmarked on a larger, weakly labeled dataset built from public sources, with every hyperparameter tuned on a validation split, never on a test set.</p>
+
+      <div class="feature-grid bench-block">
+        <div class="feature-cell">
+          <div class="f-label">data</div>
+          <h3>3,000 prompts, five public sources</h3>
+          <p>CodeAlpaca, GSM8K, MMLU-Pro, Dolly and WritingPrompts, mapped onto the five categories and split 2,000 / 500 / 500, balanced by category and source.</p>
+        </div>
+        <div class="feature-cell">
+          <div class="f-label">labels</div>
+          <h3>Audited by hand: 91 / 6 / 3</h3>
+          <p>100 random test labels were read one by one: 91 correct, 6 ambiguous, 3 wrong. Noisy source tags were filtered first, for example business questions that are really arithmetic.</p>
+        </div>
+        <div class="feature-cell">
+          <div class="f-label">rigor</div>
+          <h3>Confidence intervals on every comparison</h3>
+          <p>Every model is compared to logistic regression with a paired-bootstrap 95% CI. If the interval crosses zero, the difference is reported as noise.</p>
+        </div>
+      </div>
+
+      <div class="bench-block">
+        <div class="bench-label">the catch: each training set does well only on prompts like its own</div>
+        <div class="bom-wrap">
+          <table class="bom">
+            <thead><tr><th>logistic regression trained on</th><th class="num">public test &middot; n=500</th><th class="num">hand-written &middot; n=100</th></tr></thead>
+            <tbody>
+              <tr><td>60 routes.yaml examples (first version)</td><td class="num">63.4%</td><td class="num">94.0%</td></tr>
+              <tr><td>2,500 public prompts</td><td class="num">92.6%</td><td class="num">69.0%</td></tr>
+              <tr class="shipped"><td>both combined (shipped)</td><td class="num">92.4%</td><td class="num">89.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="bench-note">The hand-written test set and the routes.yaml examples share an author and a style, so the first version's 94% didn't transfer to other prompts. Trained on public data alone, the model sent short conceptual requests like &ldquo;Prove the Pythagorean theorem&rdquo; to coding, because the public math data is all word problems and exam questions. Combining both sources holds up on both test sets.</p>
+      </div>
+
+      <div class="bench-block">
+        <div class="bench-label">nine classifier heads on the same frozen MiniLM embeddings &middot; trained on combined data</div>
+        <div class="lb" role="table" aria-label="Accuracy by model">
+          <div class="lb-row head" role="row"><span role="columnheader">model</span><span></span><span role="columnheader">public</span><span role="columnheader">hand-wr.</span></div>
+          <div class="lb-row" role="row"><span class="lb-name" role="cell">linear SVM</span><div class="ps-track"><div class="ps-fill" style="width:94.0%"></div></div><span class="lb-val" role="cell">94.0%</span><span class="lb-alt" role="cell">89.0%</span></div>
+          <div class="lb-row" role="row"><span class="lb-name" role="cell">RBF SVM</span><div class="ps-track"><div class="ps-fill" style="width:93.6%"></div></div><span class="lb-val" role="cell">93.6%</span><span class="lb-alt" role="cell">89.0%</span></div>
+          <div class="lb-row shipped" role="row"><span class="lb-name" role="cell">logistic regression &middot; shipped</span><div class="ps-track"><div class="ps-fill" style="width:92.4%"></div></div><span class="lb-val" role="cell">92.4%</span><span class="lb-alt" role="cell">89.0%</span></div>
+          <div class="lb-row" role="row"><span class="lb-name" role="cell">MLP (1 hidden layer)</span><div class="ps-track"><div class="ps-fill" style="width:92.4%"></div></div><span class="lb-val" role="cell">92.4%</span><span class="lb-alt" role="cell">86.0%</span></div>
+          <div class="lb-row" role="row"><span class="lb-name" role="cell">shrinkage LDA</span><div class="ps-track"><div class="ps-fill" style="width:92.2%"></div></div><span class="lb-val" role="cell">92.2%</span><span class="lb-alt" role="cell">87.0%</span></div>
+          <div class="lb-row" role="row"><span class="lb-name" role="cell">XGBoost</span><div class="ps-track"><div class="ps-fill" style="width:92.2%"></div></div><span class="lb-val" role="cell">92.2%</span><span class="lb-alt" role="cell">81.0%</span></div>
+          <div class="lb-row weak" role="row"><span class="lb-name" role="cell">random forest</span><div class="ps-track"><div class="ps-fill" style="width:86.8%"></div></div><span class="lb-val" role="cell">86.8%</span><span class="lb-alt" role="cell">76.0%</span></div>
+          <div class="lb-row weak" role="row"><span class="lb-name" role="cell">kNN (cosine)</span><div class="ps-track"><div class="ps-fill" style="width:86.4%"></div></div><span class="lb-val" role="cell">86.4%</span><span class="lb-alt" role="cell">86.0%</span></div>
+          <div class="lb-row weak" role="row"><span class="lb-name" role="cell">cosine similarity (2,800 examples)</span><div class="ps-track"><div class="ps-fill" style="width:84.0%"></div></div><span class="lb-val" role="cell">84.0%</span><span class="lb-alt" role="cell">81.0%</span></div>
+          <div class="lb-row weak" role="row"><span class="lb-name" role="cell">AdaBoost (stumps)</span><div class="ps-track"><div class="ps-fill" style="width:81.4%"></div></div><span class="lb-val" role="cell">81.4%</span><span class="lb-alt" role="cell">64.0%</span></div>
+        </div>
+        <p class="bench-note">The top six are within 2 points on public test, and only linear SVM's lead over logistic regression clears its confidence interval (+1.6, CI [+0.2, +3.2]). Logistic regression ships because it exports to a weights-plus-bias file the Rust router already evaluates. Boosted trees do worst: they split on one embedding dimension at a time, while MiniLM spreads meaning across all 384.</p>
+      </div>
+
+      <div class="bench-block">
+        <div class="bench-label">learning curve: trained on random subsets of the public data &middot; 5 subsamples per size</div>
+        <div class="lc">
+          <div class="lc-legend" aria-hidden="true">
+            <span><i style="background:var(--s1)"></i>cosine similarity</span>
+            <span><i style="background:var(--s2)"></i>logistic regression</span>
+            <span><i style="background:var(--s3)"></i>MLP</span>
+            <span><i style="background:var(--s4)"></i>XGBoost</span>
+          </div>
+<svg class="lc-svg" viewBox="0 0 920 330" role="img" aria-labelledby="lcTitle lcDesc">
+<title id="lcTitle">Routing accuracy vs. labeled examples per category</title>
+<desc id="lcDesc">Two panels. On public test prompts, logistic regression and the MLP lead at every size, reaching about 93%; XGBoost catches up by 400 examples; cosine similarity trails at 84%. On hand-written prompts every model plateaus near 70%.</desc>
+<g class="lc-panel">
+<text class="lc-title" x="44" y="16">public test &middot; n=500</text>
+<line class="lc-grid" x1="44" x2="420" y1="253.4" y2="253.4"/>
+<text class="lc-tick" x="36" y="257.4" text-anchor="end">40%</text>
+<line class="lc-grid" x1="44" x2="420" y1="180.3" y2="180.3"/>
+<text class="lc-tick" x="36" y="184.3" text-anchor="end">60%</text>
+<line class="lc-grid" x1="44" x2="420" y1="107.1" y2="107.1"/>
+<text class="lc-tick" x="36" y="111.1" text-anchor="end">80%</text>
+<line class="lc-grid" x1="44" x2="420" y1="34.0" y2="34.0"/>
+<text class="lc-tick" x="36" y="38.0" text-anchor="end">100%</text>
+<line class="lc-axis" x1="44" x2="420" y1="290.0" y2="290.0"/>
+<text class="lc-tick" x="54.0" y="307.0" text-anchor="middle">6</text>
+<text class="lc-tick" x="112.4" y="307.0" text-anchor="middle">12</text>
+<text class="lc-tick" x="174.3" y="307.0" text-anchor="middle">25</text>
+<text class="lc-tick" x="232.7" y="307.0" text-anchor="middle">50</text>
+<text class="lc-tick" x="291.1" y="307.0" text-anchor="middle">100</text>
+<text class="lc-tick" x="349.6" y="307.0" text-anchor="middle">200</text>
+<text class="lc-tick" x="408.0" y="307.0" text-anchor="middle">400</text>
+<line class="lc-ref" x1="112.4" x2="112.4" y1="28" y2="290.0"/>
+<text class="lc-note" x="117.4" y="49">routes.yaml size</text>
+<polygon class="lc-band" style="fill:var(--s1)" points="54.0,162.0 112.4,117.4 174.3,111.5 232.7,110.1 291.1,107.9 349.6,91.1 408.0,91.8 408.0,91.8 349.6,111.5 291.1,118.8 232.7,129.1 174.3,149.6 112.4,175.9 54.0,208.1"/>
+<polygon class="lc-band" style="fill:var(--s2)" points="54.0,123.2 112.4,93.2 174.3,87.4 232.7,74.2 291.1,66.9 349.6,64.7 408.0,59.6 408.0,59.6 349.6,72.8 291.1,75.0 232.7,80.1 174.3,93.2 112.4,126.9 54.0,171.5"/>
+<polygon class="lc-band" style="fill:var(--s3)" points="54.0,132.0 112.4,92.5 174.3,85.9 232.7,75.7 291.1,67.6 349.6,63.3 408.0,61.8 408.0,61.8 349.6,66.2 291.1,72.8 232.7,85.9 174.3,91.1 112.4,123.2 54.0,181.7"/>
+<polygon class="lc-band" style="fill:var(--s4)" points="54.0,173.7 112.4,141.5 174.3,110.8 232.7,96.2 291.1,82.3 349.6,71.3 408.0,64.7 408.0,64.7 349.6,83.7 291.1,92.5 232.7,112.3 174.3,132.7 112.4,161.3 54.0,227.1"/>
+<polyline class="lc-line" style="stroke:var(--s1)" points="54.0,192.4 112.4,158.5 174.3,131.6 232.7,117.1 291.1,111.8 349.6,100.1 408.0,91.8"/>
+<circle class="lc-dot" style="fill:var(--s1)" cx="54.0" cy="192.4" r="4"><title>cosine similarity · 6/category · 56.7% (range 52.4–65.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="112.4" cy="158.5" r="4"><title>cosine similarity · 12/category · 66.0% (range 61.2–77.2)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="174.3" cy="131.6" r="4"><title>cosine similarity · 25/category · 73.3% (range 68.4–78.8)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="232.7" cy="117.1" r="4"><title>cosine similarity · 50/category · 77.3% (range 74.0–79.2)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="291.1" cy="111.8" r="4"><title>cosine similarity · 100/category · 78.7% (range 76.8–79.8)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="349.6" cy="100.1" r="4"><title>cosine similarity · 200/category · 81.9% (range 78.8–84.4)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="408.0" cy="91.8" r="4"><title>cosine similarity · 400/category · 84.2% (range 84.2–84.2)</title></circle>
+<polyline class="lc-line" style="stroke:var(--s2)" points="54.0,140.1 112.4,107.3 174.3,90.8 232.7,75.4 291.1,70.9 349.6,67.2 408.0,59.6"/>
+<circle class="lc-dot" style="fill:var(--s2)" cx="54.0" cy="140.1" r="4"><title>logistic regression · 6/category · 71.0% (range 62.4–75.6)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="112.4" cy="107.3" r="4"><title>logistic regression · 12/category · 80.0% (range 74.6–83.8)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="174.3" cy="90.8" r="4"><title>logistic regression · 25/category · 84.5% (range 83.8–85.4)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="232.7" cy="75.4" r="4"><title>logistic regression · 50/category · 88.7% (range 87.4–89.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="291.1" cy="70.9" r="4"><title>logistic regression · 100/category · 89.9% (range 88.8–91.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="349.6" cy="67.2" r="4"><title>logistic regression · 200/category · 90.9% (range 89.4–91.6)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="408.0" cy="59.6" r="4"><title>logistic regression · 400/category · 93.0% (range 93.0–93.0)</title></circle>
+<polyline class="lc-line" style="stroke:var(--s3)" points="54.0,144.0 112.4,105.8 174.3,88.1 232.7,80.2 291.1,70.9 349.6,65.0 408.0,61.8"/>
+<circle class="lc-dot" style="fill:var(--s3)" cx="54.0" cy="144.0" r="4"><title>MLP · 6/category · 69.9% (range 59.6–73.2)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="112.4" cy="105.8" r="4"><title>MLP · 12/category · 80.4% (range 75.6–84.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="174.3" cy="88.1" r="4"><title>MLP · 25/category · 85.2% (range 84.4–85.8)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="232.7" cy="80.2" r="4"><title>MLP · 50/category · 87.4% (range 85.8–88.6)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="291.1" cy="70.9" r="4"><title>MLP · 100/category · 89.9% (range 89.4–90.8)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="349.6" cy="65.0" r="4"><title>MLP · 200/category · 91.5% (range 91.2–92.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="408.0" cy="61.8" r="4"><title>MLP · 400/category · 92.4% (range 92.4–92.4)</title></circle>
+<polyline class="lc-line" style="stroke:var(--s4)" points="54.0,194.9 112.4,152.6 174.3,123.7 232.7,104.2 291.1,86.4 349.6,77.3 408.0,64.7"/>
+<circle class="lc-dot" style="fill:var(--s4)" cx="54.0" cy="194.9" r="4"><title>XGBoost · 6/category · 56.0% (range 47.2–61.8)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="112.4" cy="152.6" r="4"><title>XGBoost · 12/category · 67.6% (range 65.2–70.6)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="174.3" cy="123.7" r="4"><title>XGBoost · 25/category · 75.5% (range 73.0–79.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="232.7" cy="104.2" r="4"><title>XGBoost · 50/category · 80.8% (range 78.6–83.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="291.1" cy="86.4" r="4"><title>XGBoost · 100/category · 85.7% (range 84.0–86.8)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="349.6" cy="77.3" r="4"><title>XGBoost · 200/category · 88.2% (range 86.4–89.8)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="408.0" cy="64.7" r="4"><title>XGBoost · 400/category · 91.6% (range 91.6–91.6)</title></circle>
+</g>
+<g class="lc-panel">
+<text class="lc-title" x="504" y="16">hand-written &middot; n=100</text>
+<line class="lc-grid" x1="504" x2="880" y1="253.4" y2="253.4"/>
+<text class="lc-tick" x="496" y="257.4" text-anchor="end">40%</text>
+<line class="lc-grid" x1="504" x2="880" y1="180.3" y2="180.3"/>
+<text class="lc-tick" x="496" y="184.3" text-anchor="end">60%</text>
+<line class="lc-grid" x1="504" x2="880" y1="107.1" y2="107.1"/>
+<text class="lc-tick" x="496" y="111.1" text-anchor="end">80%</text>
+<line class="lc-grid" x1="504" x2="880" y1="34.0" y2="34.0"/>
+<text class="lc-tick" x="496" y="38.0" text-anchor="end">100%</text>
+<line class="lc-axis" x1="504" x2="880" y1="290.0" y2="290.0"/>
+<text class="lc-tick" x="514.0" y="307.0" text-anchor="middle">6</text>
+<text class="lc-tick" x="572.4" y="307.0" text-anchor="middle">12</text>
+<text class="lc-tick" x="634.3" y="307.0" text-anchor="middle">25</text>
+<text class="lc-tick" x="692.7" y="307.0" text-anchor="middle">50</text>
+<text class="lc-tick" x="751.1" y="307.0" text-anchor="middle">100</text>
+<text class="lc-tick" x="809.6" y="307.0" text-anchor="middle">200</text>
+<text class="lc-tick" x="868.0" y="307.0" text-anchor="middle">400</text>
+<line class="lc-ref" x1="572.4" x2="572.4" y1="28" y2="290.0"/>
+<text class="lc-note" x="577.4" y="49">routes.yaml size</text>
+<polygon class="lc-band" style="fill:var(--s1)" points="514.0,227.8 572.4,209.5 634.3,169.3 692.7,169.3 751.1,151.0 809.6,162.0 868.0,162.0 868.0,162.0 809.6,187.6 751.1,187.6 692.7,198.6 634.3,220.5 572.4,268.1 514.0,286.3"/>
+<polygon class="lc-band" style="fill:var(--s2)" points="514.0,191.3 572.4,162.0 634.3,169.3 692.7,132.7 751.1,125.4 809.6,118.1 868.0,143.7 868.0,143.7 809.6,147.4 751.1,143.7 692.7,169.3 634.3,194.9 572.4,220.5 514.0,238.8"/>
+<polygon class="lc-band" style="fill:var(--s3)" points="514.0,183.9 572.4,162.0 634.3,173.0 692.7,151.0 751.1,121.8 809.6,125.4 868.0,132.7 868.0,132.7 809.6,143.7 751.1,162.0 692.7,187.6 634.3,183.9 572.4,227.8 514.0,249.8"/>
+<polygon class="lc-band" style="fill:var(--s4)" points="514.0,235.1 572.4,209.5 634.3,194.9 692.7,165.7 751.1,154.7 809.6,140.1 868.0,147.4 868.0,147.4 809.6,151.0 751.1,191.3 692.7,205.9 634.3,231.5 572.4,238.8 514.0,253.4"/>
+<polyline class="lc-line" style="stroke:var(--s1)" points="514.0,268.8 572.4,243.2 634.3,194.2 692.7,183.2 751.1,169.3 809.6,176.6 868.0,162.0"/>
+<circle class="lc-dot" style="fill:var(--s1)" cx="514.0" cy="268.8" r="4"><title>cosine similarity · 6/category · 35.8% (range 31.0–47.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="572.4" cy="243.2" r="4"><title>cosine similarity · 12/category · 42.8% (range 36.0–52.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="634.3" cy="194.2" r="4"><title>cosine similarity · 25/category · 56.2% (range 49.0–63.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="692.7" cy="183.2" r="4"><title>cosine similarity · 50/category · 59.2% (range 55.0–63.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="751.1" cy="169.3" r="4"><title>cosine similarity · 100/category · 63.0% (range 58.0–68.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="809.6" cy="176.6" r="4"><title>cosine similarity · 200/category · 61.0% (range 58.0–65.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s1)" cx="868.0" cy="162.0" r="4"><title>cosine similarity · 400/category · 65.0% (range 65.0–65.0)</title></circle>
+<polyline class="lc-line" style="stroke:var(--s2)" points="514.0,222.0 572.4,189.1 634.3,176.6 692.7,145.2 751.1,134.9 809.6,130.5 868.0,143.7"/>
+<circle class="lc-dot" style="fill:var(--s2)" cx="514.0" cy="222.0" r="4"><title>logistic regression · 6/category · 48.6% (range 44.0–57.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="572.4" cy="189.1" r="4"><title>logistic regression · 12/category · 57.6% (range 49.0–65.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="634.3" cy="176.6" r="4"><title>logistic regression · 25/category · 61.0% (range 56.0–63.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="692.7" cy="145.2" r="4"><title>logistic regression · 50/category · 69.6% (range 63.0–73.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="751.1" cy="134.9" r="4"><title>logistic regression · 100/category · 72.4% (range 70.0–75.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="809.6" cy="130.5" r="4"><title>logistic regression · 200/category · 73.6% (range 69.0–77.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s2)" cx="868.0" cy="143.7" r="4"><title>logistic regression · 400/category · 70.0% (range 70.0–70.0)</title></circle>
+<polyline class="lc-line" style="stroke:var(--s3)" points="514.0,226.4 572.4,192.0 634.3,176.6 692.7,173.7 751.1,151.0 809.6,133.5 868.0,132.7"/>
+<circle class="lc-dot" style="fill:var(--s3)" cx="514.0" cy="226.4" r="4"><title>MLP · 6/category · 47.4% (range 41.0–59.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="572.4" cy="192.0" r="4"><title>MLP · 12/category · 56.8% (range 47.0–65.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="634.3" cy="176.6" r="4"><title>MLP · 25/category · 61.0% (range 59.0–62.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="692.7" cy="173.7" r="4"><title>MLP · 50/category · 61.8% (range 58.0–68.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="751.1" cy="151.0" r="4"><title>MLP · 100/category · 68.0% (range 65.0–76.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="809.6" cy="133.5" r="4"><title>MLP · 200/category · 72.8% (range 70.0–75.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s3)" cx="868.0" cy="132.7" r="4"><title>MLP · 400/category · 73.0% (range 73.0–73.0)</title></circle>
+<polyline class="lc-line" style="stroke:var(--s4)" points="514.0,244.7 572.4,224.2 634.3,217.6 692.7,183.9 751.1,166.4 809.6,143.7 868.0,147.4"/>
+<circle class="lc-dot" style="fill:var(--s4)" cx="514.0" cy="244.7" r="4"><title>XGBoost · 6/category · 42.4% (range 40.0–45.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="572.4" cy="224.2" r="4"><title>XGBoost · 12/category · 48.0% (range 44.0–52.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="634.3" cy="217.6" r="4"><title>XGBoost · 25/category · 49.8% (range 46.0–56.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="692.7" cy="183.9" r="4"><title>XGBoost · 50/category · 59.0% (range 53.0–64.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="751.1" cy="166.4" r="4"><title>XGBoost · 100/category · 63.8% (range 57.0–67.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="809.6" cy="143.7" r="4"><title>XGBoost · 200/category · 70.0% (range 68.0–71.0)</title></circle>
+<circle class="lc-dot" style="fill:var(--s4)" cx="868.0" cy="147.4" r="4"><title>XGBoost · 400/category · 69.0% (range 69.0–69.0)</title></circle>
+</g>
+<text class="lc-tick" x="460.0" y="326" text-anchor="middle">labeled examples per category (log scale)</text>
+</svg>
+<details class="lc-table"><summary>show as table</summary><div class="bom-wrap"><table class="bom"><thead><tr><th>examples / category</th>
+<th>cosine similarity<br>public &middot; hand-written</th>
+<th>logistic regression<br>public &middot; hand-written</th>
+<th>MLP<br>public &middot; hand-written</th>
+<th>XGBoost<br>public &middot; hand-written</th>
+</tr></thead><tbody>
+<tr><td class="crate">6</td><td class="crate">56.7% &middot; 35.8%</td><td class="crate">71.0% &middot; 48.6%</td><td class="crate">69.9% &middot; 47.4%</td><td class="crate">56.0% &middot; 42.4%</td></tr>
+<tr><td class="crate">12</td><td class="crate">66.0% &middot; 42.8%</td><td class="crate">80.0% &middot; 57.6%</td><td class="crate">80.4% &middot; 56.8%</td><td class="crate">67.6% &middot; 48.0%</td></tr>
+<tr><td class="crate">25</td><td class="crate">73.3% &middot; 56.2%</td><td class="crate">84.5% &middot; 61.0%</td><td class="crate">85.2% &middot; 61.0%</td><td class="crate">75.5% &middot; 49.8%</td></tr>
+<tr><td class="crate">50</td><td class="crate">77.3% &middot; 59.2%</td><td class="crate">88.7% &middot; 69.6%</td><td class="crate">87.4% &middot; 61.8%</td><td class="crate">80.8% &middot; 59.0%</td></tr>
+<tr><td class="crate">100</td><td class="crate">78.7% &middot; 63.0%</td><td class="crate">89.9% &middot; 72.4%</td><td class="crate">89.9% &middot; 68.0%</td><td class="crate">85.7% &middot; 63.8%</td></tr>
+<tr><td class="crate">200</td><td class="crate">81.9% &middot; 61.0%</td><td class="crate">90.9% &middot; 73.6%</td><td class="crate">91.5% &middot; 72.8%</td><td class="crate">88.2% &middot; 70.0%</td></tr>
+<tr><td class="crate">400</td><td class="crate">84.2% &middot; 65.0%</td><td class="crate">93.0% &middot; 70.0%</td><td class="crate">92.4% &middot; 73.0%</td><td class="crate">91.6% &middot; 69.0%</td></tr>
+</tbody></table></div></details>
+        </div>
+        <p class="bench-note">Lines show the mean across subsamples; shaded bands show the range. Trained models beat zero-training similarity at every size, by 14 points at the 12 examples routes.yaml ships with. XGBoost starts at similarity's level and catches up only near 400 examples. The right panel shows the distribution shift again: training on public data alone plateaus around 70% on hand-written prompts, however much data is added.</p>
       </div>
     </div>
   </section>

@@ -22,9 +22,10 @@ routing:
   #   below, no training required (see routing.rs). Adapts instantly if you
   #   edit `categories` -- always the safe default.
   # "classifier": a small logistic-regression probe trained on frozen MiniLM
-  #   embeddings of these same examples (see eval/train_classifier.py),
-  #   loaded from routing.classifier_path. Outperformed similarity in our
-  #   measurement (94% vs 88% on eval/dataset.jsonl) but goes stale if you
+  #   embeddings of these examples plus ~2,700 public-dataset prompts (see
+  #   eval/train_classifier.py), loaded from routing.classifier_path.
+  #   Outperformed similarity in our measurement (92% vs 52% on public test
+  #   prompts, 89% vs 88% on eval/dataset.jsonl) but goes stale if you
   #   change `categories` without retraining -- see README.
   strategy: similarity
   classifier_path: config/classifier.json
