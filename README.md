@@ -298,6 +298,7 @@ What this shows:
 .venv/bin/python eval/build_dataset.py                      # ~3k prompts -> eval/data/
 .venv/bin/python eval/compare_models.py --train combined    # or: config | public
 .venv/bin/python eval/learning_curve.py                     # -> docs/learning_curve.png
+.venv/bin/python eval/site_chart.py                         # -> website chart in docs/index.html
 ```
 
 All three scripts embed through the running router's `/embed` endpoint and
